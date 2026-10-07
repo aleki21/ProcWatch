@@ -1,3 +1,5 @@
+import os
+
 from procwatch.cpu import measure_cpu_usage
 from procwatch.display import display_processes
 from procwatch.process import (
@@ -7,6 +9,11 @@ from procwatch.process import (
     sort_by_memory,
 )
 from procwatch.system import get_memory_usage
+
+
+def clear_screen():
+    """Clear the terminal screen and move the cursor to the top."""
+    os.system("clear")
 
 
 def run_monitor(
@@ -41,12 +48,12 @@ def run_monitor(
         else:
             processes = sort_by_memory(processes)
 
-        print("\033[2J\033[H", end="")
+        clear_screen()
 
         print("ProcWatch — Live Monitoring")
         print("=" * 66)
 
-        print(f"CPU:       {system_cpu:>6.2f}%")
+        print(f"CPU:        {system_cpu:>6.2f}%")
         print(
             f"Memory:    {used_memory / 1024:>6.1f} / "
             f"{total_memory / 1024:.1f} MB "
