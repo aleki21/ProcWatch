@@ -66,10 +66,12 @@ def get_processes() -> list[Process]:
 
     return processes
 
-def get_processes_with_cpu_usage(interval: float = 1.0) -> list[Process]:
-    """Return processes with CPU usage measured over an interval."""
+def get_processes_with_cpu_usage(
+    interval: float = 1.0,
+) -> list[Process]:
+    """Return processes with measured CPU usage."""
 
-    cpu_usage = measure_cpu_usage(interval)
+    _, cpu_usage = measure_cpu_usage(interval)
 
     processes = []
 
@@ -80,8 +82,6 @@ def get_processes_with_cpu_usage(interval: float = 1.0) -> list[Process]:
             processes.append(process)
 
         except (ProcessLookupError, KeyError):
-            # Process may have exited between CPU measurement
-            # and reading its information.
             continue
 
     return processes

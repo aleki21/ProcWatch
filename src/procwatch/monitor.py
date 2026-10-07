@@ -1,8 +1,8 @@
-from procwatch.cpu import get_system_cpu_usage
+from procwatch.cpu import measure_cpu_usage
 from procwatch.display import display_processes
 from procwatch.process import (
     filter_by_name,
-    get_processes_with_cpu_usage,
+    get_process,
     sort_by_cpu,
     sort_by_memory,
 )
@@ -18,11 +18,20 @@ def run_monitor(
     """Continuously monitor the system and processes."""
 
     while True:
-        system_cpu = get_system_cpu_usage(interval)
+        system_cpu, cpu_usage = measure_cpu_usage(interval)
 
         used_memory, total_memory, memory_percent = get_memory_usage()
 
-        processes = get_processes_with_cpu_usage(0)
+        processes = []
+
+        for pid, cpu_percent in cpu_usage.items():
+            try:
+                process = get_process(pid)
+                process.cpu_percent = cpu_percent
+                processes.append(process)
+
+            except (ProcessLookupError, KeyError):
+                continue
 
         if name:
             processes = filter_by_name(processes, name)
@@ -37,19 +46,13 @@ def run_monitor(
         print("ProcWatch — Live Monitoring")
         print("=" * 66)
 
-        print(
-            f"CPU:       {system_cpu:>6.2f}%"
-        )
-
+        print(f"CPU:       {system_cpu:>6.2f}%")
         print(
             f"Memory:    {used_memory / 1024:>6.1f} / "
             f"{total_memory / 1024:.1f} MB "
             f"({memory_percent:.2f}%)"
         )
-
-        print(
-            f"Processes: {len(processes)}"
-        )
+        print(f"Processes: {len(processes)}")
 
         display_processes(
             processes,
