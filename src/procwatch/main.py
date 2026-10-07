@@ -1,13 +1,6 @@
 import argparse
-import time
 
-from procwatch.display import display_processes
-from procwatch.process import (
-    filter_by_name,
-    get_processes_with_cpu_usage,
-    sort_by_cpu,
-    sort_by_memory,
-)
+from procwatch.monitor import run_monitor
 
 
 def parse_arguments():
@@ -51,31 +44,15 @@ def main():
     args = parse_arguments()
 
     try:
-        while True:
-            processes = get_processes_with_cpu_usage(args.interval)
-
-            if args.name:
-                processes = filter_by_name(processes, args.name)
-
-            if args.sort == "cpu":
-                processes = sort_by_cpu(processes)
-            else:
-                processes = sort_by_memory(processes)
-
-            # Clear the terminal.
-            print("\033[2J\033[H", end="")
-
-            print("ProcWatch — Live Monitoring")
-            print(f"Refreshing every {args.interval:g} seconds")
-            print(f"Processes detected: {len(processes)}")
-
-            display_processes(
-                processes,
-                limit=args.limit,
-            )
+        run_monitor(
+            interval=args.interval,
+            sort_by=args.sort,
+            limit=args.limit,
+            name=args.name,
+        )
 
     except KeyboardInterrupt:
-        print("\n\nProcWatch stopped.")
+        print("\nProcWatch stopped.")
 
 
 if __name__ == "__main__":
