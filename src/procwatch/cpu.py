@@ -103,3 +103,41 @@ def measure_cpu_usage(interval: float = 1.0) -> dict[int, float]:
         current_processes,
         system_delta,
     )
+
+
+def get_system_cpu_snapshot() -> tuple[int, int]:
+    """Return total and idle CPU ticks."""
+
+    stat_file = PROC_PATH / "stat"
+
+    with stat_file.open() as file:
+        for line in file:
+            if line.startswith("cpu "):
+                fields = line.split()
+
+                cpu_times = [int(value) for value in fields[1:9]]
+
+                total = sum(cpu_times)
+                idle = cpu_times[3] + cpu_times[4]
+
+                return total, idle
+
+    raise RuntimeError("Could not find CPU information in /proc/stat")
+
+
+def get_system_cpu_usage(interval: float = 1.0) -> float:
+    """Measure total system CPU usage over an interval."""
+
+    total_start, idle_start = get_system_cpu_snapshot()
+
+    time.sleep(interval)
+
+    total_end, idle_end = get_system_cpu_snapshot()
+
+    total_delta = total_end - total_start
+    idle_delta = idle_end - idle_start
+
+    if total_delta <= 0:
+        return 0.0
+
+    return ((total_delta - idle_delta) / total_delta) * 100
