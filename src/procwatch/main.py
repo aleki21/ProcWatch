@@ -1,4 +1,5 @@
 import argparse
+import time
 
 from procwatch.display import display_processes
 from procwatch.process import (
@@ -36,31 +37,45 @@ def parse_arguments():
         help="Filter processes by name",
     )
 
+    parser.add_argument(
+        "--interval",
+        type=float,
+        default=2.0,
+        help="Seconds between measurements",
+    )
+
     return parser.parse_args()
 
 
 def main():
     args = parse_arguments()
 
-    print("Measuring CPU usage...")
+    try:
+        while True:
+            processes = get_processes_with_cpu_usage(args.interval)
 
-    processes = get_processes_with_cpu_usage()
+            if args.name:
+                processes = filter_by_name(processes, args.name)
 
-    if args.name:
-        processes = filter_by_name(processes, args.name)
+            if args.sort == "cpu":
+                processes = sort_by_cpu(processes)
+            else:
+                processes = sort_by_memory(processes)
 
-    if args.sort == "cpu":
-        processes = sort_by_cpu(processes)
-    else:
-        processes = sort_by_memory(processes)
+            # Clear the terminal.
+            print("\033[2J\033[H", end="")
 
-    print()
-    print(f"ProcWatch — {len(processes)} processes")
+            print("ProcWatch — Live Monitoring")
+            print(f"Refreshing every {args.interval:g} seconds")
+            print(f"Processes detected: {len(processes)}")
 
-    display_processes(
-        processes,
-        limit=args.limit,
-    )
+            display_processes(
+                processes,
+                limit=args.limit,
+            )
+
+    except KeyboardInterrupt:
+        print("\n\nProcWatch stopped.")
 
 
 if __name__ == "__main__":
