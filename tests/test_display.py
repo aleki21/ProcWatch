@@ -1,3 +1,6 @@
+import pytest
+
+from procwatch import display
 from procwatch.display import display_processes
 from procwatch.models import Process
 
@@ -44,3 +47,27 @@ def test_display_processes_respects_limit(capsys):
     assert "python" in captured.out
     assert "chrome" not in captured.out
     
+
+
+def test_full_screen_restores_terminal_after_interrupt(monkeypatch, capsys):
+    monkeypatch.setattr(display.sys.stdout, "isatty", lambda: True)
+
+    with pytest.raises(KeyboardInterrupt):
+        with display.full_screen():
+            display.clear_screen()
+            raise KeyboardInterrupt
+
+    output = capsys.readouterr().out
+
+    assert output.startswith("\033[?1049h")
+    assert output.endswith("\033[?1049l")
+    assert "\033[3J" not in output
+
+
+def test_no_control_sequences_when_not_a_terminal(monkeypatch, capsys):
+    monkeypatch.setattr(display.sys.stdout, "isatty", lambda: False)
+
+    with display.full_screen():
+        display.clear_screen()
+
+    assert capsys.readouterr().out == ""

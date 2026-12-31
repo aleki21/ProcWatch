@@ -40,12 +40,6 @@ def test_run_monitor_displays_system_information(monkeypatch, capsys):
     )
 
     monkeypatch.setattr(
-        monitor.os,
-        "system",
-        lambda command: 0,
-    )
-
-    monkeypatch.setattr(
         monitor,
         "display_processes",
         lambda processes, limit: None,
@@ -104,12 +98,6 @@ def test_run_monitor_filters_processes(monkeypatch):
         monitor,
         "get_process",
         lambda pid: processes[pid],
-    )
-
-    monkeypatch.setattr(
-        monitor.os,
-        "system",
-        lambda command: 0,
     )
 
     captured = {}

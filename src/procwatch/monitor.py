@@ -1,7 +1,5 @@
-import os
-
 from procwatch.cpu import measure_cpu_usage
-from procwatch.display import display_processes
+from procwatch.display import clear_screen, display_processes, full_screen
 from procwatch.process import (
     filter_by_name,
     get_process,
@@ -19,51 +17,54 @@ def run_monitor(
 ):
     """Continuously monitor the system and processes."""
 
-    while True:
-        system_cpu, cpu_usage = measure_cpu_usage(interval)
+    with full_screen():
+        print("Measuring CPU usage...")
 
-        used_memory, total_memory, memory_percent = get_memory_usage()
+        while True:
+            system_cpu, cpu_usage = measure_cpu_usage(interval)
 
-        load_1, load_5, load_15 = get_load_average()
+            used_memory, total_memory, memory_percent = get_memory_usage()
 
-        processes = []
+            load_1, load_5, load_15 = get_load_average()
 
-        for pid, cpu_percent in cpu_usage.items():
-            try:
-                process = get_process(pid)
-                process.cpu_percent = cpu_percent
-                processes.append(process)
+            processes = []
 
-            except (ProcessLookupError, FileNotFoundError, KeyError):
-                continue
+            for pid, cpu_percent in cpu_usage.items():
+                try:
+                    process = get_process(pid)
+                    process.cpu_percent = cpu_percent
+                    processes.append(process)
 
-        if name:
-            processes = filter_by_name(processes, name)
+                except (ProcessLookupError, FileNotFoundError, KeyError):
+                    continue
 
-        if sort_by == "cpu":
-            processes = sort_by_cpu(processes)
-        else:
-            processes = sort_by_memory(processes)
+            if name:
+                processes = filter_by_name(processes, name)
 
-        os.system("clear")
+            if sort_by == "cpu":
+                processes = sort_by_cpu(processes)
+            else:
+                processes = sort_by_memory(processes)
 
-        print("ProcWatch — Live Monitoring")
-        print("=" * 66)
+            clear_screen()
 
-        print(f"CPU:        {system_cpu:>6.2f}%")
-        print(
-            f"Memory:    {used_memory / 1024:>6.1f} / "
-            f"{total_memory / 1024:.1f} MB "
-            f"({memory_percent:.2f}%)"
-        )
+            print("ProcWatch — Live Monitoring")
+            print("=" * 66)
 
-        print(
-            f"Load Avg:   {load_1:.2f} "
-            f"{load_5:.2f} "
-            f"{load_15:.2f} "
-            "(1m, 5m, 15m)"
-        )
+            print(f"CPU:        {system_cpu:>6.2f}%")
+            print(
+                f"Memory:    {used_memory / 1024:>6.1f} / "
+                f"{total_memory / 1024:.1f} MB "
+                f"({memory_percent:.2f}%)"
+            )
 
-        print(f"Processes: {len(processes)}")
+            print(
+                f"Load Avg:   {load_1:.2f} "
+                f"{load_5:.2f} "
+                f"{load_15:.2f} "
+                "(1m, 5m, 15m)"
+            )
 
-        display_processes(processes, limit=limit)
+            print(f"Processes: {len(processes)}")
+
+            display_processes(processes, limit=limit)

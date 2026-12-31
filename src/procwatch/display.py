@@ -1,3 +1,38 @@
+from contextlib import contextmanager
+import sys
+
+
+ENTER_FULL_SCREEN = "\033[?1049h"
+LEAVE_FULL_SCREEN = "\033[?1049l"
+CLEAR_SCREEN = "\033[H\033[J"
+
+
+def write_control(sequence: str):
+    """Send a control sequence, but only when writing to a terminal."""
+
+    if sys.stdout.isatty():
+        sys.stdout.write(sequence)
+        sys.stdout.flush()
+
+
+def clear_screen():
+    """Clear the visible screen without touching the scrollback."""
+
+    write_control(CLEAR_SCREEN)
+
+
+@contextmanager
+def full_screen():
+    """Use the terminal's alternate screen, restoring the original after."""
+
+    write_control(ENTER_FULL_SCREEN + CLEAR_SCREEN)
+
+    try:
+        yield
+    finally:
+        write_control(LEAVE_FULL_SCREEN)
+
+
 def display_processes(processes, limit=20):
     """Display processes in a table."""
 
