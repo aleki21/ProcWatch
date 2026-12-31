@@ -48,7 +48,8 @@ Press `Ctrl+C` to stop.
 | `--name TEXT` | none | Show only processes whose name contains `TEXT` (case-insensitive) |
 | `--interval SECONDS` | `2.0` | Seconds between measurements |
 
-`--limit` and `--interval` must be greater than 0.
+`--limit` and `--interval` must be greater than 0. In a terminal, ProcWatch shows
+fewer processes than `--limit` if the window is too short to fit them all.
 
 For example, to show the 10 Python processes using the most memory, updated
 every second:
@@ -87,5 +88,9 @@ The code is in `src/procwatch`:
 | `cpu.py` | CPU snapshots and usage calculations |
 | `system.py` | System memory and load average |
 | `process.py` | Reading, sorting and filtering processes |
-| `display.py` | The process table |
+| `display.py` | The process table and terminal screen handling |
 | `models.py` | The `Process` data class |
+
+## License
+
+MIT. See [LICENSE](LICENSE).

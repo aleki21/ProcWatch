@@ -1,10 +1,16 @@
 from contextlib import contextmanager
+import os
 import sys
 
 
-ENTER_FULL_SCREEN = "\033[?1049h"
-LEAVE_FULL_SCREEN = "\033[?1049l"
+# Line wrapping is off in full screen so that each row takes exactly one line.
+ENTER_FULL_SCREEN = "\033[?1049h\033[?7l"
+LEAVE_FULL_SCREEN = "\033[?7h\033[?1049l"
 CLEAR_SCREEN = "\033[H\033[J"
+
+# Lines used by everything except process rows: the system summary (6), the
+# table heading (3) and the empty line the cursor ends on (1).
+RESERVED_LINES = 10
 
 
 def write_control(sequence: str):
@@ -31,6 +37,24 @@ def full_screen():
         yield
     finally:
         write_control(LEAVE_FULL_SCREEN)
+
+
+def fit_limit(limit: int) -> int:
+    """Reduce the process limit to the rows that fit in the terminal."""
+
+    if not sys.stdout.isatty():
+        return limit
+
+    try:
+        lines = os.get_terminal_size(sys.stdout.fileno()).lines
+    except OSError:
+        return limit
+
+    if lines <= 0:
+        # Some terminals do not report their size.
+        return limit
+
+    return min(limit, max(lines - RESERVED_LINES, 1))
 
 
 def display_processes(processes, limit=20):

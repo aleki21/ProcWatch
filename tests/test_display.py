@@ -1,3 +1,5 @@
+import os
+
 import pytest
 
 from procwatch import display
@@ -71,3 +73,25 @@ def test_no_control_sequences_when_not_a_terminal(monkeypatch, capsys):
         display.clear_screen()
 
     assert capsys.readouterr().out == ""
+
+
+@pytest.mark.parametrize(
+    ("lines", "expected"),
+    [(50, 20), (30, 20), (29, 19), (24, 14), (5, 1), (0, 20)],
+)
+def test_fit_limit_uses_terminal_height(monkeypatch, lines, expected):
+    monkeypatch.setattr(display.sys.stdout, "isatty", lambda: True)
+    monkeypatch.setattr(display.sys.stdout, "fileno", lambda: 1)
+    monkeypatch.setattr(
+        display.os,
+        "get_terminal_size",
+        lambda fd: os.terminal_size((80, lines)),
+    )
+
+    assert display.fit_limit(20) == expected
+
+
+def test_fit_limit_unchanged_when_not_a_terminal(monkeypatch):
+    monkeypatch.setattr(display.sys.stdout, "isatty", lambda: False)
+
+    assert display.fit_limit(500) == 500

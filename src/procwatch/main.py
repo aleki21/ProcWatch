@@ -1,5 +1,7 @@
 import argparse
 import math
+import signal
+import sys
 
 from procwatch.monitor import run_monitor
 
@@ -73,8 +75,16 @@ def parse_arguments():
     return parser.parse_args()
 
 
+def handle_termination(signum, frame):
+    """Exit normally on a termination signal so the terminal is restored."""
+
+    sys.exit(128 + signum)
+
+
 def main():
     args = parse_arguments()
+
+    signal.signal(signal.SIGTERM, handle_termination)
 
     try:
         run_monitor(

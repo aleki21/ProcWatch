@@ -1,3 +1,4 @@
+import signal
 import sys
 import pytest
 
@@ -135,3 +136,10 @@ def test_main_handles_keyboard_interrupt(monkeypatch, capsys):
     captured = capsys.readouterr()
 
     assert "ProcWatch stopped." in captured.out
+
+
+def test_handle_termination_exits_with_signal_status():
+    with pytest.raises(SystemExit) as error:
+        main.handle_termination(signal.SIGTERM, None)
+
+    assert error.value.code == 143

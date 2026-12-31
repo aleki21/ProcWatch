@@ -1,5 +1,10 @@
 from procwatch.cpu import measure_cpu_usage
-from procwatch.display import clear_screen, display_processes, full_screen
+from procwatch.display import (
+    clear_screen,
+    display_processes,
+    fit_limit,
+    full_screen,
+)
 from procwatch.process import (
     filter_by_name,
     get_process,
@@ -67,4 +72,4 @@ def run_monitor(
 
             print(f"Processes: {len(processes)}")
 
-            display_processes(processes, limit=limit)
+            display_processes(processes, limit=fit_limit(limit))
