@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "procwatch"
+version = "0.1.0"
+description = "Linux process monitoring tool"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+classifiers = [
+    "Environment :: Console",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+]
+
+[project.scripts]
+procwatch = "procwatch.main:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/procwatch"]

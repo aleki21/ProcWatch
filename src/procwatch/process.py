@@ -12,15 +12,15 @@ def get_process_status(pid: int) -> dict:
 
     status_file = PROC_PATH / str(pid) / "status"
 
-    if not status_file.exists():
-        raise ProcessLookupError(f"Process {pid} does not exist")
-
     process_info = {}
 
-    with status_file.open() as file:
-        for line in file:
-            key, value = line.split(":", 1)
-            process_info[key] = value.strip()
+    try:
+        with status_file.open() as file:
+            for line in file:
+                key, value = line.split(":", 1)
+                process_info[key] = value.strip()
+    except FileNotFoundError as error:
+        raise ProcessLookupError(f"Process {pid} does not exist") from error
 
     return process_info
 

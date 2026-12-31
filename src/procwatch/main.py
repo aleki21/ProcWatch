@@ -1,6 +1,39 @@
 import argparse
+import math
 
 from procwatch.monitor import run_monitor
+
+
+def positive_int(value: str) -> int:
+    """Parse a whole number greater than zero."""
+
+    try:
+        number = int(value)
+    except ValueError:
+        number = 0
+
+    if number <= 0:
+        raise argparse.ArgumentTypeError(
+            f"{value!r} is not a whole number greater than 0"
+        )
+
+    return number
+
+
+def positive_seconds(value: str) -> float:
+    """Parse a finite number of seconds greater than zero."""
+
+    try:
+        number = float(value)
+    except ValueError:
+        number = 0.0
+
+    if not math.isfinite(number) or number <= 0:
+        raise argparse.ArgumentTypeError(
+            f"{value!r} is not a number of seconds greater than 0"
+        )
+
+    return number
 
 
 def parse_arguments():
@@ -19,7 +52,7 @@ def parse_arguments():
 
     parser.add_argument(
         "--limit",
-        type=int,
+        type=positive_int,
         default=20,
         help="Number of processes to display",
     )
@@ -32,7 +65,7 @@ def parse_arguments():
 
     parser.add_argument(
         "--interval",
-        type=float,
+        type=positive_seconds,
         default=2.0,
         help="Seconds between measurements",
     )
