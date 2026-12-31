@@ -1,5 +1,6 @@
 from procwatch.cpu import measure_cpu_usage
 from procwatch.display import (
+    TABLE_WIDTH,
     clear_screen,
     display_processes,
     fit_limit,
@@ -54,7 +55,7 @@ def run_monitor(
             clear_screen()
 
             print("ProcWatch — Live Monitoring")
-            print("=" * 66)
+            print("=" * TABLE_WIDTH)
 
             print(f"CPU:        {system_cpu:>6.2f}%")
             print(

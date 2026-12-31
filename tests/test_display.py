@@ -95,3 +95,45 @@ def test_fit_limit_unchanged_when_not_a_terminal(monkeypatch):
     monkeypatch.setattr(display.sys.stdout, "isatty", lambda: False)
 
     assert display.fit_limit(500) == 500
+
+
+def test_display_processes_shows_state_and_parent_pid(capsys):
+    process = Process(
+        pid=123,
+        name="python",
+        state="S (sleeping)",
+        parent_pid=45,
+        memory_kb=2048,
+        threads=4,
+        cpu_percent=15.5,
+    )
+
+    display_processes([process])
+
+    _, heading, divider, row = capsys.readouterr().out.splitlines()
+
+    assert heading.split() == [
+        "PID", "PPID", "NAME", "STATE", "CPU", "MEMORY", "THREADS",
+    ]
+    assert row.split() == [
+        "123", "45", "python", "S", "15.50%", "2.0", "MB", "4",
+    ]
+    assert len(heading) == len(divider) == len(row)
+
+
+def test_display_processes_shortens_long_names(capsys):
+    process = Process(
+        pid=1,
+        name="kworker/u17:0-a-very-long-name",
+        state="I (idle)",
+        parent_pid=2,
+        memory_kb=0,
+        threads=1,
+    )
+
+    display_processes([process])
+
+    _, heading, _, row = capsys.readouterr().out.splitlines()
+
+    assert "kworker/u17:0-a-very-lon I " in row
+    assert len(row) == len(heading)

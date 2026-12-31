@@ -5,17 +5,17 @@ directly from `/proc` and has no dependencies outside the Python standard librar
 
 ```
 ProcWatch — Live Monitoring
-==================================================================
+===========================================================================
 CPU:          5.74%
 Memory:    2757.7 / 7242.7 MB (38.08%)
 Load Avg:   0.16 0.16 0.20 (1m, 5m, 15m)
 Processes: 295
 
-PID     NAME                          CPU      MEMORY THREADS
-------------------------------------------------------------------
-4273    gnome-shell                 1.47%    230.4 MB      18
-16056   python3                     0.98%     15.1 MB       1
-1       systemd                     0.00%     15.9 MB       1
+PID     PPID    NAME                     STATE      CPU      MEMORY THREADS
+---------------------------------------------------------------------------
+4273    3886    gnome-shell              S        1.47%    230.4 MB      18
+16056   15040   python3                  R        0.98%     15.1 MB       1
+1       0       systemd                  S        0.00%     15.9 MB       1
 ```
 
 ## Requirements
@@ -66,6 +66,10 @@ procwatch --name python --sort memory --limit 10 --interval 1
 - **Memory** in the header is total memory minus available memory. In the table,
   it is each process's resident memory (`VmRSS`), which includes shared pages, so
   the rows can add up to more than the header figure.
+- **PPID** is the ID of the parent process, the one that started it or adopted it.
+- **STATE** is the kernel's one-letter code: `R` running, `S` sleeping, `D` waiting
+  on I/O (can't be interrupted), `I` idle kernel thread, `T` stopped, `t` stopped by
+  a debugger, `Z` zombie (finished, but not yet cleaned up by its parent).
 - **Processes** is the number of processes after any `--name` filter, not only
   the rows shown.
 - A new process appears once it has been measured at both ends of an interval.
