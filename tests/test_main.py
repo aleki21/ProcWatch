@@ -46,6 +46,52 @@ def test_parse_arguments_invalid_sort(monkeypatch):
     with pytest.raises(SystemExit):
         main.parse_arguments()
 
+
+@pytest.mark.parametrize("value", ["0", "-1", "1.5", "abc", ""])
+def test_parse_arguments_invalid_limit(monkeypatch, capsys, value):
+    monkeypatch.setattr(sys, "argv", ["procwatch", "--limit", value])
+
+    with pytest.raises(SystemExit) as error:
+        main.parse_arguments()
+
+    assert error.value.code == 2
+    assert (
+        f"argument --limit: {value!r} is not a whole number greater than 0"
+        in capsys.readouterr().err
+    )
+
+
+@pytest.mark.parametrize(
+    "value",
+    ["0", "-1", "-0.5", "nan", "inf", "abc", ""],
+)
+def test_parse_arguments_invalid_interval(monkeypatch, capsys, value):
+    monkeypatch.setattr(sys, "argv", ["procwatch", "--interval", value])
+
+    with pytest.raises(SystemExit) as error:
+        main.parse_arguments()
+
+    assert error.value.code == 2
+    assert (
+        f"argument --interval: {value!r} "
+        "is not a number of seconds greater than 0"
+        in capsys.readouterr().err
+    )
+
+
+def test_parse_arguments_accepts_small_values(monkeypatch):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["procwatch", "--limit", "1", "--interval", "0.1"],
+    )
+
+    args = main.parse_arguments()
+
+    assert args.limit == 1
+    assert args.interval == 0.1
+
+
 def test_main_calls_run_monitor(monkeypatch):
     captured = {}
 
