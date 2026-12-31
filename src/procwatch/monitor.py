@@ -8,12 +8,7 @@ from procwatch.process import (
     sort_by_cpu,
     sort_by_memory,
 )
-from procwatch.system import get_memory_usage
-
-
-def clear_screen():
-    """Clear the terminal screen and move the cursor to the top."""
-    os.system("clear")
+from procwatch.system import get_memory_usage, get_load_average
 
 
 def run_monitor(
@@ -29,6 +24,8 @@ def run_monitor(
 
         used_memory, total_memory, memory_percent = get_memory_usage()
 
+        load_1, load_5, load_15 = get_load_average()
+
         processes = []
 
         for pid, cpu_percent in cpu_usage.items():
@@ -37,7 +34,7 @@ def run_monitor(
                 process.cpu_percent = cpu_percent
                 processes.append(process)
 
-            except (ProcessLookupError, KeyError):
+            except (ProcessLookupError, FileNotFoundError, KeyError):
                 continue
 
         if name:
@@ -48,7 +45,7 @@ def run_monitor(
         else:
             processes = sort_by_memory(processes)
 
-        clear_screen()
+        os.system("clear")
 
         print("ProcWatch — Live Monitoring")
         print("=" * 66)
@@ -59,9 +56,14 @@ def run_monitor(
             f"{total_memory / 1024:.1f} MB "
             f"({memory_percent:.2f}%)"
         )
+
+        print(
+            f"Load Avg:   {load_1:.2f} "
+            f"{load_5:.2f} "
+            f"{load_15:.2f} "
+            "(1m, 5m, 15m)"
+        )
+
         print(f"Processes: {len(processes)}")
 
-        display_processes(
-            processes,
-            limit=limit,
-        )
+        display_processes(processes, limit=limit)

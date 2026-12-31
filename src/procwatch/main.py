@@ -83,7 +83,6 @@ def main():
             limit=args.limit,
             name=args.name,
         )
-
     except KeyboardInterrupt:
         print("\nProcWatch stopped.")
 

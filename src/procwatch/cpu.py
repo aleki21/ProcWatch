@@ -1,3 +1,4 @@
+
 from dataclasses import dataclass
 from pathlib import Path
 import time
@@ -16,7 +17,7 @@ class CpuSnapshot:
 
 
 def get_process_cpu_time(pid: int) -> int:
-    """Return the total CPU time used by a process in clock ticks."""
+    """Return total CPU time used by a process in clock ticks."""
 
     stat_file = PROC_PATH / str(pid) / "stat"
 
@@ -41,7 +42,6 @@ def get_system_cpu_snapshot() -> tuple[int, int]:
         for line in file:
             if line.startswith("cpu "):
                 fields = line.split()
-
                 cpu_times = [int(value) for value in fields[1:9]]
 
                 total = sum(cpu_times)
@@ -68,7 +68,6 @@ def get_cpu_snapshot() -> CpuSnapshot:
         try:
             processes[pid] = get_process_cpu_time(pid)
         except (FileNotFoundError, ProcessLookupError):
-            # The process may have exited between discovery and reading.
             continue
 
     return CpuSnapshot(
@@ -82,7 +81,7 @@ def calculate_cpu_usage(
     previous: CpuSnapshot,
     current: CpuSnapshot,
 ) -> tuple[float, dict[int, float]]:
-    """Calculate system and per-process CPU usage."""
+    """Calculate system and individual process CPU usage."""
 
     system_delta = current.system_total - previous.system_total
 
@@ -92,10 +91,8 @@ def calculate_cpu_usage(
     idle_delta = current.system_idle - previous.system_idle
 
     system_usage = (
-        (system_delta - idle_delta)
-        / system_delta
-        * 100
-    )
+        (system_delta - idle_delta) / system_delta
+    ) * 100
 
     process_usage = {}
 
@@ -109,10 +106,8 @@ def calculate_cpu_usage(
             continue
 
         process_usage[pid] = (
-            process_delta
-            / system_delta
-            * 100
-        )
+            process_delta / system_delta
+        ) * 100
 
     return system_usage, process_usage
 
